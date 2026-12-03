@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { PiggyBank, Wallet } from 'lucide-react'
+import { BackupMenu } from './BackupMenu'
 
 export function AppHeader() {
   return (
@@ -44,6 +45,8 @@ export function AppHeader() {
             <span>Projeções</span>
           </Link>
         </nav>
+
+        <BackupMenu />
       </div>
     </header>
   )

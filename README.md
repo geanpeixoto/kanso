@@ -13,6 +13,7 @@ Calculadora simples de distribuição de orçamento por **caixinhas** (React + T
 - **Projeções de acúmulo (`/projecoes`)** para cada caixinha com saldo inicial, juros compostos (% a.a.), meta opcional (fixa ou calculada por fórmula, ex.: `@Despesas*6`), horizonte configurável e simulação de cenários de renda.
 - **Valores calculados por fórmula** estilo planilha (`@GastosLivres*1.5`, `@RendaPrincipal*0.1+200`, `@Despesas*6`) com autocomplete de `@`, vínculo por ID estável (seguro contra renomeações) e equilíbrio automático no pool de 100%.
 - **Persistência automática** em `localStorage`.
+- **Backup** pelo botão no cabeçalho: exportar/importar JSON e, opcionalmente, salvar/restaurar no Google Drive (pasta oculta do app, escopo `drive.appdata`).
 
 ## Desenvolvimento
 
@@ -20,6 +21,10 @@ Calculadora simples de distribuição de orçamento por **caixinhas** (React + T
 pnpm install
 pnpm dev
 ```
+
+### Backup no Google Drive
+
+Copie `.env.example` para `.env.local` e preencha `VITE_GOOGLE_CLIENT_ID` com um client ID OAuth Web (Google Cloud Console, com a Drive API ativada e a origem do app em "Authorized JavaScript origins"). Sem a variável, a seção do Drive fica oculta e o backup em JSON continua funcionando. No deploy, defina `VITE_GOOGLE_CLIENT_ID` em Settings > Variables do repositório.
 
 ### Scripts
 

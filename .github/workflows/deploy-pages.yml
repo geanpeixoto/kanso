@@ -38,6 +38,7 @@ jobs:
       - name: Build static site
         env:
           VITE_BASE_PATH: /kanso/
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: |
           pnpm build
           touch dist/client/.nojekyll

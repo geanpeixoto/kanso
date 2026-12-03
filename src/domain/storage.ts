@@ -1,6 +1,10 @@
 import { getBucketsTotalCents, getTotalIncomeCents } from './allocator'
 import { createDefaultPlan } from './defaults'
-import { createDefaultSavingsProjection } from './projections'
+import {
+  DEFAULT_PROJECTION_HORIZON_MONTHS,
+  MAX_PROJECTION_HORIZON_MONTHS,
+  createDefaultSavingsProjection,
+} from './projections'
 import {
   BUCKET_COLORS,
   type AllocationPlan,
@@ -13,6 +17,7 @@ import {
 } from './types'
 
 const STORAGE_KEY = 'caixinhas-allocation-plan:v1'
+const HORIZON_STORAGE_KEY = 'kanso-horizon-months:v1'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -184,14 +189,7 @@ function parseBucket(value: unknown): Bucket | null {
   return { id, name, kind, amountCents, lock, color, projection }
 }
 
-export function parseStoredPlan(raw: string): AllocationPlan | null {
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(raw)
-  } catch {
-    return null
-  }
-
+export function parsePlanValue(parsed: unknown): AllocationPlan | null {
   if (!isRecord(parsed)) {
     return null
   }
@@ -224,6 +222,47 @@ export function parseStoredPlan(raw: string): AllocationPlan | null {
   }
 
   return { incomeSources, buckets }
+}
+
+export function parseStoredPlan(raw: string): AllocationPlan | null {
+  try {
+    return parsePlanValue(JSON.parse(raw))
+  } catch {
+    return null
+  }
+}
+
+export function isValidHorizonMonths(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= MAX_PROJECTION_HORIZON_MONTHS
+  )
+}
+
+export function loadHorizonFromStorage(): number {
+  if (typeof window === 'undefined') {
+    return DEFAULT_PROJECTION_HORIZON_MONTHS
+  }
+  try {
+    const raw = window.localStorage.getItem(HORIZON_STORAGE_KEY)
+    const value = raw === null ? Number.NaN : Number(raw)
+    return isValidHorizonMonths(value) ? value : DEFAULT_PROJECTION_HORIZON_MONTHS
+  } catch {
+    return DEFAULT_PROJECTION_HORIZON_MONTHS
+  }
+}
+
+export function saveHorizonToStorage(months: number): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+  try {
+    window.localStorage.setItem(HORIZON_STORAGE_KEY, String(months))
+  } catch {
+    // Ignore storage quota or private-browsing errors
+  }
 }
 
 export function loadPlanFromStorage(): AllocationPlan {

@@ -7,7 +7,12 @@ import {
 } from 'react'
 import { createDefaultPlan } from '../domain/defaults'
 import { DEFAULT_PROJECTION_HORIZON_MONTHS } from '../domain/projections'
-import { loadPlanFromStorage, savePlanToStorage } from '../domain/storage'
+import {
+  loadHorizonFromStorage,
+  loadPlanFromStorage,
+  saveHorizonToStorage,
+  savePlanToStorage,
+} from '../domain/storage'
 import type { AllocationPlan, AllocationResult } from '../domain/types'
 
 interface PlanContextValue {
@@ -17,6 +22,7 @@ interface PlanContextValue {
   readonly applyResult: (result: AllocationResult) => void
   readonly clearError: () => void
   readonly setHorizonMonths: (months: number) => void
+  readonly replaceState: (plan: AllocationPlan, horizonMonths: number) => void
 }
 
 const PlanContext = createContext<PlanContextValue | null>(null)
@@ -31,6 +37,7 @@ export function PlanProvider({ children }: { readonly children: ReactNode }) {
 
   useEffect(() => {
     setPlan(loadPlanFromStorage())
+    setHorizonMonths(loadHorizonFromStorage())
     setHydrated(true)
   }, [])
 
@@ -41,6 +48,13 @@ export function PlanProvider({ children }: { readonly children: ReactNode }) {
     savePlanToStorage(plan)
   }, [plan, hydrated])
 
+  useEffect(() => {
+    if (!hydrated) {
+      return
+    }
+    saveHorizonToStorage(horizonMonths)
+  }, [horizonMonths, hydrated])
+
   const applyResult = (result: AllocationResult): void => {
     if (result.ok) {
       setPlan(result.plan)
@@ -48,6 +62,15 @@ export function PlanProvider({ children }: { readonly children: ReactNode }) {
     } else {
       setErrorMessage(result.message)
     }
+  }
+
+  const replaceState = (
+    nextPlan: AllocationPlan,
+    nextHorizonMonths: number,
+  ): void => {
+    setPlan(nextPlan)
+    setHorizonMonths(nextHorizonMonths)
+    setErrorMessage(null)
   }
 
   const clearError = (): void => {
@@ -63,6 +86,7 @@ export function PlanProvider({ children }: { readonly children: ReactNode }) {
         applyResult,
         clearError,
         setHorizonMonths,
+        replaceState,
       }}
     >
       {children}
