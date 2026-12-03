@@ -35,11 +35,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck and test
-        run: |
-          pnpm typecheck
-          pnpm test
-
       - name: Build static site
         env:
           VITE_BASE_PATH: /kanso/
@@ -47,6 +42,11 @@ jobs:
           pnpm build
           touch dist/client/.nojekyll
           cp dist/client/index.html dist/client/404.html
+
+      - name: Typecheck and test
+        run: |
+          pnpm typecheck
+          pnpm test
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
