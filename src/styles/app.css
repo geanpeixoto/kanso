@@ -1,11 +1,34 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --slider-track-reachable: #cbd5e1;
+  --slider-track-unreachable: #f1f5f9;
+  --slider-thumb-bg: #ffffff;
+  --slider-thumb-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+  --slider-track-reachable: #475569;
+  --slider-track-unreachable: #1e293b;
+  --slider-thumb-bg: #0f172a;
+  --slider-thumb-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
 @layer base {
   html {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background-color: #f6f8fa;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark {
+    background-color: #0b1120;
+    color: #f1f5f9;
   }
 
   .tabular-nums {
@@ -33,9 +56,9 @@ input[type='range'].bucket-slider::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--slider-thumb-bg);
   border: 2.5px solid var(--slider-accent, #0f766e);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+  box-shadow: var(--slider-thumb-shadow);
   transition: transform 120ms ease;
 }
 
@@ -52,7 +75,7 @@ input[type='range'].bucket-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--slider-thumb-bg);
   border: 2.5px solid var(--slider-accent, #0f766e);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+  box-shadow: var(--slider-thumb-shadow);
 }

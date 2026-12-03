@@ -37,6 +37,7 @@ import { BUCKET_COLOR_MAP } from './bucketColors'
 import { FormulaInput } from './FormulaInput'
 import { usePlan } from './PlanContext'
 import { ProjectionChart } from './ProjectionChart'
+import { useTheme } from './ThemeContext'
 
 const HORIZON_PRESETS = [
   { label: '1 ano', months: 12 },
@@ -54,6 +55,7 @@ export function SavingsProjectionsPage() {
     clearError,
     setHorizonMonths,
   } = usePlan()
+  const { resolvedTheme } = useTheme()
   const [selectedBucketId, setSelectedBucketId] = useState<string | null>(null)
   const [customMonthsDraft, setCustomMonthsDraft] = useState<string | null>(
     null,
@@ -72,8 +74,12 @@ export function SavingsProjectionsPage() {
     activeSelection !== null ? activeSelection.points : consolidated.points
   const chartAccentHex =
     activeSelection !== null
-      ? BUCKET_COLOR_MAP[activeSelection.color].hex
-      : '#0F766E'
+      ? resolvedTheme === 'dark'
+        ? BUCKET_COLOR_MAP[activeSelection.color].darkHex
+        : BUCKET_COLOR_MAP[activeSelection.color].hex
+      : resolvedTheme === 'dark'
+        ? '#2DD4BF'
+        : '#0F766E'
   const chartGoalCents =
     activeSelection !== null ? activeSelection.effectiveGoalCents : null
   const goalReferences = getFormulaReferences({
@@ -106,17 +112,17 @@ export function SavingsProjectionsPage() {
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Projeções das Caixinhas
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Simule o acúmulo de capital com base nos aportes mensais do seu
             orçamento, saldo inicial e juros compostos.
           </p>
         </div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Ajustar orçamento</span>
@@ -126,17 +132,17 @@ export function SavingsProjectionsPage() {
       {errorMessage !== null ? (
         <div
           role="alert"
-          className="mt-5 flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="mt-5 flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={clearError}
             aria-label="Fechar aviso"
-            className="rounded p-0.5 text-amber-700 hover:bg-amber-100"
+            className="rounded p-0.5 text-amber-700 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-900/50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -145,15 +151,15 @@ export function SavingsProjectionsPage() {
 
       <section
         aria-label="Controles de simulação"
-        className="mt-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+        className="mt-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="font-semibold text-slate-700">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
                 Cenário de renda
               </span>
-              <span className="tabular-nums text-slate-400">
+              <span className="tabular-nums text-slate-400 dark:text-slate-500">
                 ({formatBRL(totalIncomeCents)}/mês ativo)
               </span>
             </div>
@@ -171,13 +177,15 @@ export function SavingsProjectionsPage() {
                   }
                   className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                     source.active
-                      ? 'border-teal-600/30 bg-teal-50 text-teal-800 hover:bg-teal-100/70'
-                      : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100'
+                      ? 'border-teal-600/30 bg-teal-50 text-teal-800 hover:bg-teal-100/70 dark:border-teal-700/60 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-950/80'
+                      : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400 dark:hover:bg-slate-800'
                   }`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      source.active ? 'bg-teal-600' : 'bg-slate-300'
+                      source.active
+                        ? 'bg-teal-600 dark:bg-teal-400'
+                        : 'bg-slate-300 dark:bg-slate-600'
                     }`}
                   />
                   <span>{source.name}</span>
@@ -190,7 +198,7 @@ export function SavingsProjectionsPage() {
           </div>
 
           <div className="space-y-2 lg:text-right">
-            <div className="text-xs font-semibold text-slate-700">
+            <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
               Horizonte ({formatHorizonDuration(horizonMonths)})
             </div>
             <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
@@ -203,15 +211,15 @@ export function SavingsProjectionsPage() {
                     onClick={() => setHorizonMonths(preset.months)}
                     className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                       active
-                        ? 'border-teal-700 bg-teal-700 text-white'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                        ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-600 dark:bg-teal-600'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100'
                     }`}
                   >
                     {preset.label}
                   </button>
                 )
               })}
-              <div className="flex items-center rounded-md border border-slate-200 bg-white px-2 py-1 text-xs focus-within:border-teal-600">
+              <div className="flex items-center rounded-md border border-slate-200 bg-white px-2 py-1 text-xs focus-within:border-teal-600 dark:border-slate-700 dark:bg-slate-950/70 dark:focus-within:border-teal-500">
                 <input
                   type="text"
                   inputMode="numeric"
@@ -232,9 +240,11 @@ export function SavingsProjectionsPage() {
                       event.currentTarget.blur()
                     }
                   }}
-                  className="w-10 bg-transparent text-right font-medium text-slate-800 tabular-nums outline-none"
+                  className="w-10 bg-transparent text-right font-medium text-slate-800 tabular-nums outline-none dark:text-slate-100"
                 />
-                <span className="ml-1 text-slate-400">meses</span>
+                <span className="ml-1 text-slate-400 dark:text-slate-500">
+                  meses
+                </span>
               </div>
             </div>
           </div>
@@ -242,18 +252,18 @@ export function SavingsProjectionsPage() {
       </section>
 
       {consolidated.buckets.length === 0 ? (
-        <section className="mt-6 rounded-xl border border-slate-200 bg-white p-10 text-center">
-          <TrendingUp className="mx-auto h-8 w-8 text-slate-300" />
-          <h2 className="mt-3 text-base font-semibold text-slate-900">
+        <section className="mt-6 rounded-xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+          <TrendingUp className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
+          <h2 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
             Nenhuma caixinha cadastrada
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Crie uma caixinha ou mova um item de Despesas para Caixinhas na aba
             Orçamento para simular projeções de acúmulo.
           </p>
           <Link
             to="/"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
           >
             Ir para Orçamento
           </Link>
@@ -264,42 +274,48 @@ export function SavingsProjectionsPage() {
             aria-label="Resumo consolidado das projeções"
             className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4"
           >
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-xs text-slate-500">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 Saldo em {formatHorizonDuration(horizonMonths)}
               </div>
-              <div className="mt-1 text-xl font-bold tracking-tight text-slate-900 tabular-nums">
+              <div className="mt-1 text-xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
                 {formatBRL(consolidated.finalBalanceCents)}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-xs text-slate-500">Total aportado</div>
-              <div className="mt-1 text-xl font-bold tracking-tight text-slate-900 tabular-nums">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                Total aportado
+              </div>
+              <div className="mt-1 text-xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
                 {formatBRL(consolidated.totalContributedCents)}
               </div>
               {consolidated.totalInitialBalanceCents > 0 ? (
-                <div className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
+                <div className="mt-0.5 text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
                   inclui {formatBRL(consolidated.totalInitialBalanceCents)}{' '}
                   inicial
                 </div>
               ) : null}
             </div>
-            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4">
-              <div className="text-xs text-emerald-800/80">Rendimentos</div>
-              <div className="mt-1 text-xl font-bold tracking-tight text-emerald-900 tabular-nums">
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4 dark:border-emerald-800/50 dark:bg-emerald-950/40">
+              <div className="text-xs text-emerald-800/80 dark:text-emerald-300/90">
+                Rendimentos
+              </div>
+              <div className="mt-1 text-xl font-bold tracking-tight text-emerald-900 tabular-nums dark:text-emerald-200">
                 +{formatBRL(consolidated.totalInterestCents)}
               </div>
-              <div className="mt-0.5 text-[11px] text-emerald-700/80 tabular-nums">
+              <div className="mt-0.5 text-[11px] text-emerald-700/80 tabular-nums dark:text-emerald-400/80">
                 {interestSharePercent.toString().replace('.', ',')}% do saldo
                 final
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-xs text-slate-500">Aporte mensal total</div>
-              <div className="mt-1 text-xl font-bold tracking-tight text-slate-900 tabular-nums">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                Aporte mensal total
+              </div>
+              <div className="mt-1 text-xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
                 {formatBRL(consolidated.totalMonthlyContributionCents)}
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
+              <div className="mt-0.5 text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
                 {consolidated.buckets.length}{' '}
                 {consolidated.buckets.length === 1 ? 'caixinha' : 'caixinhas'}
               </div>
@@ -308,14 +324,14 @@ export function SavingsProjectionsPage() {
 
           <section
             aria-label="Evolução do patrimônio"
-            className="mt-5 rounded-xl border border-slate-200 bg-white p-5"
+            className="mt-5 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-slate-800">
+                <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                   Curva de acúmulo — {chartLabel}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Juros compostos mensais com aporte ao final de cada mês.
                   Informe a taxa líquida ou real desejada.
                 </p>
@@ -326,8 +342,8 @@ export function SavingsProjectionsPage() {
                   onClick={() => setSelectedBucketId(null)}
                   className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                     activeSelection === null
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'
                   }`}
                 >
                   Todas
@@ -342,8 +358,8 @@ export function SavingsProjectionsPage() {
                       onClick={() => setSelectedBucketId(bp.bucketId)}
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                         active
-                          ? 'border-slate-900 bg-slate-900 text-white'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                          ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600'
                       }`}
                     >
                       <span
@@ -365,7 +381,7 @@ export function SavingsProjectionsPage() {
           </section>
 
           <section aria-label="Projeção por caixinha" className="mt-5 space-y-4">
-            <h2 className="text-sm font-semibold text-slate-800">
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
               Parâmetros por caixinha
             </h2>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -513,10 +529,10 @@ function SavingsProjectionCard({
 
   return (
     <article
-      className={`rounded-xl border bg-white p-5 transition-colors ${
+      className={`rounded-xl border bg-white p-5 transition-colors dark:bg-slate-900 ${
         isSelected
-          ? 'border-teal-600 ring-2 ring-teal-600/20'
-          : 'border-slate-200'
+          ? 'border-teal-600 ring-2 ring-teal-600/20 dark:border-teal-500 dark:ring-teal-500/25'
+          : 'border-slate-200 dark:border-slate-800'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -525,10 +541,10 @@ function SavingsProjectionCard({
             className={`h-3 w-3 shrink-0 rounded-full ${color.dotClass}`}
           />
           <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold text-slate-900">
+            <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
               {bucketProjection.name}
             </h3>
-            <p className="text-xs text-slate-500 tabular-nums">
+            <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
               Aporte: {formatBRL(bucketProjection.monthlyContributionCents)}/mês
             </p>
           </div>
@@ -539,8 +555,8 @@ function SavingsProjectionCard({
           onClick={onSelect}
           className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
             isSelected
-              ? 'bg-teal-50 text-teal-800'
-              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+              ? 'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
+              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
           }`}
         >
           {isSelected ? 'No gráfico' : 'Ver no gráfico'}
@@ -549,11 +565,13 @@ function SavingsProjectionCard({
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="block">
-          <span className="block text-[11px] leading-4 font-medium text-slate-500">
+          <span className="block text-[11px] leading-4 font-medium text-slate-500 dark:text-slate-400">
             Saldo inicial
           </span>
-          <div className="mt-1 flex h-9 items-center rounded-md border border-slate-200 bg-white px-2.5 text-sm focus-within:border-teal-600">
-            <span className="mr-1 text-xs text-slate-400">R$</span>
+          <div className="mt-1 flex h-9 items-center rounded-md border border-slate-200 bg-white px-2.5 text-sm focus-within:border-teal-600 dark:border-slate-700/80 dark:bg-slate-950/70 dark:focus-within:border-teal-500">
+            <span className="mr-1 text-xs text-slate-400 dark:text-slate-500">
+              R$
+            </span>
             <input
               type="text"
               inputMode="decimal"
@@ -575,16 +593,16 @@ function SavingsProjectionCard({
                   event.currentTarget.blur()
                 }
               }}
-              className="w-full bg-transparent text-right font-medium text-slate-900 tabular-nums outline-none"
+              className="w-full bg-transparent text-right font-medium text-slate-900 tabular-nums outline-none dark:text-slate-100"
             />
           </div>
         </label>
 
         <label className="block">
-          <span className="block text-[11px] leading-4 font-medium text-slate-500">
+          <span className="block text-[11px] leading-4 font-medium text-slate-500 dark:text-slate-400">
             Rendimento anual
           </span>
-          <div className="mt-1 flex h-9 items-center rounded-md border border-slate-200 bg-white px-2.5 text-sm focus-within:border-teal-600">
+          <div className="mt-1 flex h-9 items-center rounded-md border border-slate-200 bg-white px-2.5 text-sm focus-within:border-teal-600 dark:border-slate-700/80 dark:bg-slate-950/70 dark:focus-within:border-teal-500">
             <input
               type="text"
               inputMode="decimal"
@@ -600,14 +618,16 @@ function SavingsProjectionCard({
                   event.currentTarget.blur()
                 }
               }}
-              className="w-full bg-transparent text-right font-medium text-slate-900 tabular-nums outline-none"
+              className="w-full bg-transparent text-right font-medium text-slate-900 tabular-nums outline-none dark:text-slate-100"
             />
-            <span className="ml-1 shrink-0 text-xs text-slate-400">% a.a.</span>
+            <span className="ml-1 shrink-0 text-xs text-slate-400 dark:text-slate-500">
+              % a.a.
+            </span>
           </div>
         </label>
 
         <div className="relative block">
-          <span className="block text-[11px] leading-4 font-medium whitespace-nowrap text-slate-500">
+          <span className="block text-[11px] leading-4 font-medium whitespace-nowrap text-slate-500 dark:text-slate-400">
             Meta (opcional)
           </span>
           <div className="mt-1">
@@ -621,64 +641,66 @@ function SavingsProjectionCard({
               ariaLabel={`Meta de ${bucketProjection.name}`}
               prefix={
                 isGoalFormulaMode ? (
-                  <span className="mr-1 font-mono text-xs font-semibold text-violet-700">
+                  <span className="mr-1 font-mono text-xs font-semibold text-violet-700 dark:text-violet-400">
                     =
                   </span>
                 ) : (
-                  <span className="mr-1 text-xs text-slate-400">R$</span>
+                  <span className="mr-1 text-xs text-slate-400 dark:text-slate-500">
+                    R$
+                  </span>
                 )
               }
               containerClassName={`h-9 py-0 ${
                 projection.goalFormula !== null
-                  ? 'border-violet-200 bg-violet-50/30'
+                  ? 'border-violet-200 bg-violet-50/30 dark:border-violet-700/70 dark:bg-violet-950/40'
                   : ''
               }`}
               inputClassName={
                 isGoalFormulaMode
-                  ? 'font-mono text-xs font-medium text-violet-900'
-                  : 'text-right font-medium tabular-nums placeholder:text-slate-300'
+                  ? 'font-mono text-xs font-medium text-violet-900 dark:text-violet-200'
+                  : 'text-right font-medium tabular-nums placeholder:text-slate-300 dark:placeholder:text-slate-600'
               }
             />
           </div>
           {projection.goalFormula !== null && effectiveGoalCents !== null ? (
-            <div className="pointer-events-none absolute top-full right-0 mt-0.5 text-[11px] leading-4 font-medium whitespace-nowrap text-violet-700 tabular-nums">
+            <div className="pointer-events-none absolute top-full right-0 mt-0.5 text-[11px] leading-4 font-medium whitespace-nowrap text-violet-700 tabular-nums dark:text-violet-400">
               = {formatBRL(effectiveGoalCents)}
             </div>
           ) : null}
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3.5 text-xs tabular-nums">
+      <div className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3.5 text-xs tabular-nums dark:border-slate-800">
         <div>
-          <div className="text-slate-400">
+          <div className="text-slate-400 dark:text-slate-500">
             Em {formatHorizonDuration(horizonMonths)}
           </div>
-          <div className="mt-0.5 font-semibold text-slate-900">
+          <div className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
             {formatBRL(bucketProjection.finalBalanceCents)}
           </div>
         </div>
         <div>
-          <div className="text-slate-400">Aportado</div>
-          <div className="mt-0.5 font-medium text-slate-700">
+          <div className="text-slate-400 dark:text-slate-500">Aportado</div>
+          <div className="mt-0.5 font-medium text-slate-700 dark:text-slate-300">
             {formatBRL(bucketProjection.totalContributedCents)}
           </div>
         </div>
         <div>
-          <div className="text-slate-400">Rendimentos</div>
-          <div className="mt-0.5 font-semibold text-emerald-700">
+          <div className="text-slate-400 dark:text-slate-500">Rendimentos</div>
+          <div className="mt-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
             +{formatBRL(bucketProjection.totalInterestCents)}
           </div>
         </div>
       </div>
 
       {effectiveGoalCents !== null ? (
-        <div className="mt-3.5 rounded-lg bg-amber-50/60 px-3 py-2 text-xs">
+        <div className="mt-3.5 rounded-lg bg-amber-50/60 px-3 py-2 text-xs dark:bg-amber-950/40">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-medium text-amber-900">
+            <span className="inline-flex items-center gap-1.5 font-medium text-amber-900 dark:text-amber-200">
               {bucketProjection.goalReachedMonth === 0 ? (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Target className="h-3.5 w-3.5 text-amber-600" />
+                <Target className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
               )}
               {bucketProjection.goalReachedMonth !== null
                 ? bucketProjection.goalReachedMonth === 0
@@ -687,16 +709,16 @@ function SavingsProjectionCard({
                 : 'Meta não atingida em 50 anos'}
             </span>
             {goalProgressPercent !== null ? (
-              <span className="font-semibold text-amber-800 tabular-nums">
+              <span className="font-semibold text-amber-800 tabular-nums dark:text-amber-300">
                 {goalProgressPercent}% no horizonte
               </span>
             ) : null}
           </div>
           {goalProgressPercent !== null ? (
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-200/70">
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-200/70 dark:bg-amber-900/60">
               <div
                 style={{ width: `${goalProgressPercent}%` }}
-                className="h-full rounded-full bg-amber-500 transition-[width] duration-150"
+                className="h-full rounded-full bg-amber-500 transition-[width] duration-150 dark:bg-amber-400"
               />
             </div>
           ) : null}

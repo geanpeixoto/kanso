@@ -134,31 +134,31 @@ export function ProjectionChart({
   return (
     <div>
       {activePoint !== undefined ? (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3.5 py-2 text-xs">
-          <div className="font-semibold text-slate-700">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3.5 py-2 text-xs dark:bg-slate-800/60">
+          <div className="font-semibold text-slate-700 dark:text-slate-200">
             {activePoint.month === 0
               ? 'Hoje (saldo inicial)'
               : `Em ${formatHorizonDuration(activePoint.month)}`}
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
-            <span className="inline-flex items-center gap-1.5 text-slate-600">
+            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
               <span
                 className="inline-block h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: accentHex }}
               />
               Total:{' '}
-              <strong className="text-slate-900">
+              <strong className="text-slate-900 dark:text-slate-100">
                 {formatBRL(activePoint.balanceCents)}
               </strong>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-slate-600">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-slate-400" />
+            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-slate-400 dark:bg-slate-500" />
               Aportado:{' '}
-              <strong className="text-slate-800">
+              <strong className="text-slate-800 dark:text-slate-200">
                 {formatBRL(activePoint.contributedCents)}
               </strong>
             </span>
-            <span className="text-emerald-700">
+            <span className="text-emerald-700 dark:text-emerald-400">
               Rendimentos:{' '}
               <strong className="font-semibold">
                 +{formatBRL(activePoint.interestCents)}
@@ -206,14 +206,14 @@ export function ProjectionChart({
               y1={tick.y}
               x2={width - padRight}
               y2={tick.y}
-              stroke="#E2E8F0"
+              className="stroke-slate-200 dark:stroke-slate-800"
               strokeWidth="1"
             />
             <text
               x={padLeft - 8}
               y={tick.y + 3.5}
               textAnchor="end"
-              className="fill-slate-400 text-[10px]"
+              className="fill-slate-400 text-[10px] dark:fill-slate-500"
             >
               {formatAxisBRL(tick.cents)}
             </text>
@@ -228,7 +228,7 @@ export function ProjectionChart({
               x={x}
               y={height - 10}
               textAnchor="middle"
-              className="fill-slate-400 text-[10px]"
+              className="fill-slate-400 text-[10px] dark:fill-slate-500"
             >
               {formatMonthTick(month, totalMonths)}
             </text>
@@ -252,7 +252,7 @@ export function ProjectionChart({
               y1={yForCents(goalCents)}
               x2={width - padRight}
               y2={yForCents(goalCents)}
-              stroke="#D97706"
+              className="stroke-amber-600 dark:stroke-amber-400"
               strokeWidth="1.5"
               strokeDasharray="5 4"
             />
@@ -260,7 +260,7 @@ export function ProjectionChart({
               x={width - padRight - 4}
               y={Math.max(padTop + 10, yForCents(goalCents) - 5)}
               textAnchor="end"
-              className="fill-amber-700 text-[10px] font-medium"
+              className="fill-amber-700 text-[10px] font-medium dark:fill-amber-400"
             >
               Meta: {formatBRL(goalCents)}
             </text>
@@ -271,7 +271,7 @@ export function ProjectionChart({
           <path
             d={contributedLinePath}
             fill="none"
-            stroke="#64748B"
+            className="stroke-slate-500 dark:stroke-slate-400"
             strokeWidth="1.75"
             strokeDasharray="4 3"
           />
@@ -295,7 +295,7 @@ export function ProjectionChart({
               y1={padTop}
               x2={xForMonth(activePoint.month)}
               y2={padTop + plotHeight}
-              stroke="#CBD5E1"
+              className="stroke-slate-300 dark:stroke-slate-700"
               strokeWidth="1"
               strokeDasharray="3 3"
             />
@@ -303,15 +303,14 @@ export function ProjectionChart({
               cx={xForMonth(activePoint.month)}
               cy={yForCents(activePoint.contributedCents)}
               r="3.5"
-              fill="#FFFFFF"
-              stroke="#64748B"
+              className="fill-white stroke-slate-500 dark:fill-slate-900 dark:stroke-slate-400"
               strokeWidth="2"
             />
             <circle
               cx={xForMonth(activePoint.month)}
               cy={yForCents(activePoint.balanceCents)}
               r="4.5"
-              fill="#FFFFFF"
+              className="fill-white dark:fill-slate-900"
               stroke={accentHex}
               strokeWidth="2.5"
             />

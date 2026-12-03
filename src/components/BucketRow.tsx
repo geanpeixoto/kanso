@@ -27,6 +27,7 @@ import {
 } from '../domain/types'
 import { BUCKET_COLOR_MAP } from './bucketColors'
 import { FormulaInput } from './FormulaInput'
+import { useTheme } from './ThemeContext'
 
 interface BucketRowProps {
   readonly bucket: Bucket
@@ -122,7 +123,9 @@ export function BucketRow({
     }
   }, [menuOpen, colorPickerOpen])
 
+  const { resolvedTheme } = useTheme()
   const color = BUCKET_COLOR_MAP[bucket.color]
+  const accentHex = resolvedTheme === 'dark' ? color.darkHex : color.hex
   const isAmountLocked = bucket.lock.kind === 'amount'
   const isPercentLocked = bucket.lock.kind === 'percent'
   const isFormulaLocked = bucket.lock.kind === 'formula'
@@ -208,8 +211,8 @@ export function BucketRow({
       : 0
 
   const sliderStyle = {
-    '--slider-accent': color.hex,
-    background: `linear-gradient(to right, ${color.hex} 0%, ${color.hex} ${fillRatio}%, #CBD5E1 ${fillRatio}%, #CBD5E1 ${reachableRatio}%, #F1F5F9 ${reachableRatio}%, #F1F5F9 100%)`,
+    '--slider-accent': accentHex,
+    background: `linear-gradient(to right, ${accentHex} 0%, ${accentHex} ${fillRatio}%, var(--slider-track-reachable) ${fillRatio}%, var(--slider-track-reachable) ${reachableRatio}%, var(--slider-track-unreachable) ${reachableRatio}%, var(--slider-track-unreachable) 100%)`,
   } satisfies CSSProperties & { readonly '--slider-accent': string }
 
   return (
@@ -238,10 +241,10 @@ export function BucketRow({
         isDragging ? 'opacity-45' : ''
       } ${
         isDropTarget
-          ? 'bg-teal-50/50 ring-2 ring-inset ring-teal-600/50'
+          ? 'bg-teal-50/50 ring-2 ring-inset ring-teal-600/50 dark:bg-teal-950/40 dark:ring-teal-400/50'
           : isLocked
-            ? 'bg-slate-50/70'
-            : 'bg-white'
+            ? 'bg-slate-50/70 dark:bg-slate-800/35'
+            : 'bg-white dark:bg-slate-900'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -253,7 +256,7 @@ export function BucketRow({
             onPointerCancel={() => setDragHandleActive(false)}
             aria-label={`Arrastar para reordenar ${bucket.name}`}
             title="Arrastar para reordenar"
-            className="mt-0.5 -ml-1 cursor-grab rounded p-0.5 text-slate-300 transition-colors hover:text-slate-500 active:cursor-grabbing"
+            className="mt-0.5 -ml-1 cursor-grab rounded p-0.5 text-slate-300 transition-colors hover:text-slate-500 active:cursor-grabbing dark:text-slate-600 dark:hover:text-slate-400"
           >
             <GripVertical className="h-4 w-4" />
           </button>
@@ -265,10 +268,10 @@ export function BucketRow({
               aria-expanded={colorPickerOpen}
               aria-label={`Alterar cor de ${bucket.name} (atual: ${color.label})`}
               title={`Cor: ${color.label} (clique para alterar)`}
-              className="flex h-5 w-5 items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
+              className="flex h-5 w-5 items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
             >
               <span
-                className={`h-3.5 w-3.5 rounded-full ring-2 ring-white shadow-xs ${color.dotClass}`}
+                className={`h-3.5 w-3.5 rounded-full ring-2 ring-white shadow-xs dark:ring-slate-900 ${color.dotClass}`}
               />
             </button>
 
@@ -276,7 +279,7 @@ export function BucketRow({
               <div
                 role="listbox"
                 aria-label={`Escolher cor para ${bucket.name}`}
-                className="absolute left-0 z-20 mt-1.5 w-max rounded-lg border border-slate-200 bg-white p-2.5 shadow-md"
+                className="absolute left-0 z-20 mt-1.5 w-max rounded-lg border border-slate-200 bg-white p-2.5 shadow-md dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/60"
               >
                 <div className="grid grid-cols-4 gap-2">
                   {BUCKET_COLORS.map((swatchKey) => {
@@ -306,25 +309,25 @@ export function BucketRow({
                         }}
                         className={`flex h-6 w-6 items-center justify-center rounded-full transition-transform hover:scale-110 ${swatch.dotClass} ${
                           selected
-                            ? 'ring-2 ring-slate-900 ring-offset-1'
+                            ? 'ring-2 ring-slate-900 ring-offset-1 dark:ring-slate-100 dark:ring-offset-slate-900'
                             : usedByOther
                               ? 'opacity-55 hover:opacity-100'
                               : ''
                         }`}
                       >
                         {selected ? (
-                          <Check className="h-3.5 w-3.5 text-white" />
+                          <Check className="h-3.5 w-3.5 text-white dark:text-slate-950" />
                         ) : usedByOther ? (
-                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-slate-950" />
                         ) : null}
                       </button>
                     )
                   })}
                 </div>
                 {usedColorsByOthers.size > 0 ? (
-                  <div className="mt-2 flex items-center gap-1.5 border-t border-slate-100 pt-1.5 text-[11px] text-slate-400">
-                    <span className="inline-flex h-3 w-3 items-center justify-center rounded-full bg-slate-400/70">
-                      <span className="h-1 w-1 rounded-full bg-white" />
+                  <div className="mt-2 flex items-center gap-1.5 border-t border-slate-100 pt-1.5 text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
+                    <span className="inline-flex h-3 w-3 items-center justify-center rounded-full bg-slate-400/70 dark:bg-slate-600">
+                      <span className="h-1 w-1 rounded-full bg-white dark:bg-slate-950" />
                     </span>
                     <span>Já utilizada</span>
                   </div>
@@ -338,11 +341,11 @@ export function BucketRow({
               value={bucket.name}
               onChange={(event) => onRename(bucket.id, event.target.value)}
               aria-label={`Nome da ${kindNoun}`}
-              className="w-full bg-transparent text-sm font-semibold text-slate-900 outline-none focus:rounded focus:bg-slate-100 focus:px-1.5"
+              className="w-full bg-transparent text-sm font-semibold text-slate-900 outline-none focus:rounded focus:bg-slate-100 focus:px-1.5 dark:text-slate-100 dark:focus:bg-slate-800"
             />
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-slate-500">
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-slate-500 dark:text-slate-400">
               {isFormulaLocked ? (
-                <span className="inline-flex items-center gap-1 font-medium text-violet-700 tabular-nums">
+                <span className="inline-flex items-center gap-1 font-medium text-violet-700 tabular-nums dark:text-violet-400">
                   <Calculator className="h-3 w-3 shrink-0" />
                   <span>
                     {formatBRL(bucket.amountCents)}/mês ({formattedPercentInput}
@@ -352,13 +355,13 @@ export function BucketRow({
               ) : null}
               <span className="tabular-nums">{formatBRL(annualCents)}/ano</span>
               {isAmountLocked ? (
-                <span className="inline-flex items-center gap-1 font-medium text-amber-700">
+                <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400">
                   <Lock className="h-3 w-3" />
                   Valor fixo
                 </span>
               ) : null}
               {isPercentLocked ? (
-                <span className="inline-flex items-center gap-1 font-medium text-indigo-700">
+                <span className="inline-flex items-center gap-1 font-medium text-indigo-700 dark:text-indigo-400">
                   <Lock className="h-3 w-3" />
                   % fixo
                 </span>
@@ -380,24 +383,26 @@ export function BucketRow({
                 placeholder="Ex.: @LivreSeu * 1,5"
                 ariaLabel={`Fórmula de ${bucket.name}`}
                 prefix={
-                  <span className="mr-1.5 font-mono text-xs font-semibold text-violet-700">
+                  <span className="mr-1.5 font-mono text-xs font-semibold text-violet-700 dark:text-violet-400">
                     =
                   </span>
                 }
-                containerClassName="border-violet-300 bg-violet-50/40 py-1"
-                inputClassName="font-mono text-xs font-medium text-violet-950"
+                containerClassName="border-violet-300 bg-violet-50/40 py-1 dark:border-violet-700/70 dark:bg-violet-950/40"
+                inputClassName="font-mono text-xs font-medium text-violet-950 dark:text-violet-200"
               />
             </div>
           ) : (
             <>
               <div
-                className={`flex items-center rounded-md border py-1 pr-1 pl-2.5 text-sm transition-colors focus-within:border-teal-600 ${
+                className={`flex items-center rounded-md border py-1 pr-1 pl-2.5 text-sm transition-colors focus-within:border-teal-600 dark:focus-within:border-teal-500 ${
                   isAmountLocked
-                    ? 'border-amber-300 bg-amber-50/50'
-                    : 'border-slate-200 bg-white'
+                    ? 'border-amber-300 bg-amber-50/50 dark:border-amber-700/70 dark:bg-amber-950/35'
+                    : 'border-slate-200 bg-white dark:border-slate-700/80 dark:bg-slate-950/70'
                 }`}
               >
-                <span className="mr-1 text-xs text-slate-400">R$</span>
+                <span className="mr-1 text-xs text-slate-400 dark:text-slate-500">
+                  R$
+                </span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -421,7 +426,7 @@ export function BucketRow({
                       event.currentTarget.blur()
                     }
                   }}
-                  className="w-22 bg-transparent text-right font-semibold text-slate-900 tabular-nums outline-none disabled:cursor-not-allowed disabled:text-slate-400"
+                  className="w-22 bg-transparent text-right font-semibold text-slate-900 tabular-nums outline-none disabled:cursor-not-allowed disabled:text-slate-400 dark:text-slate-100 dark:disabled:text-slate-600"
                 />
                 <button
                   type="button"
@@ -439,8 +444,8 @@ export function BucketRow({
                   }
                   className={`ml-1.5 rounded p-1 transition-colors ${
                     isAmountLocked
-                      ? 'bg-amber-100 text-amber-800 hover:bg-amber-200/80'
-                      : 'text-slate-300 hover:bg-slate-100 hover:text-slate-600'
+                      ? 'bg-amber-100 text-amber-800 hover:bg-amber-200/80 dark:bg-amber-900/60 dark:text-amber-300 dark:hover:bg-amber-900'
+                      : 'text-slate-300 hover:bg-slate-100 hover:text-slate-600 dark:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300'
                   }`}
                 >
                   {isAmountLocked ? (
@@ -452,10 +457,10 @@ export function BucketRow({
               </div>
 
               <div
-                className={`flex items-center rounded-md border py-1 pr-1 pl-2.5 text-sm transition-colors focus-within:border-teal-600 ${
+                className={`flex items-center rounded-md border py-1 pr-1 pl-2.5 text-sm transition-colors focus-within:border-teal-600 dark:focus-within:border-teal-500 ${
                   isPercentLocked
-                    ? 'border-indigo-300 bg-indigo-50/50'
-                    : 'border-slate-200 bg-white'
+                    ? 'border-indigo-300 bg-indigo-50/50 dark:border-indigo-700/70 dark:bg-indigo-950/35'
+                    : 'border-slate-200 bg-white dark:border-slate-700/80 dark:bg-slate-950/70'
                 }`}
               >
                 <input
@@ -477,9 +482,11 @@ export function BucketRow({
                       event.currentTarget.blur()
                     }
                   }}
-                  className="w-11 bg-transparent text-right font-medium text-slate-700 tabular-nums outline-none disabled:cursor-not-allowed disabled:text-slate-400"
+                  className="w-11 bg-transparent text-right font-medium text-slate-700 tabular-nums outline-none disabled:cursor-not-allowed disabled:text-slate-400 dark:text-slate-200 dark:disabled:text-slate-600"
                 />
-                <span className="ml-0.5 text-xs text-slate-400">%</span>
+                <span className="ml-0.5 text-xs text-slate-400 dark:text-slate-500">
+                  %
+                </span>
                 <button
                   type="button"
                   onClick={() => onToggleLockMode(bucket.id, 'percent')}
@@ -496,8 +503,8 @@ export function BucketRow({
                   }
                   className={`ml-1.5 rounded p-1 transition-colors ${
                     isPercentLocked
-                      ? 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200/80'
-                      : 'text-slate-300 hover:bg-slate-100 hover:text-slate-600'
+                      ? 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200/80 dark:bg-indigo-900/60 dark:text-indigo-300 dark:hover:bg-indigo-900'
+                      : 'text-slate-300 hover:bg-slate-100 hover:text-slate-600 dark:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300'
                   }`}
                 >
                   {isPercentLocked ? (
@@ -518,7 +525,7 @@ export function BucketRow({
               aria-expanded={menuOpen}
               aria-label={`Mais ações para ${bucket.name}`}
               title="Mais ações"
-              className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200 dark:focus-visible:outline-teal-400"
             >
               <MoreVertical className="h-4 w-4" />
             </button>
@@ -526,7 +533,7 @@ export function BucketRow({
             {menuOpen ? (
               <div
                 role="menu"
-                className="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-slate-200 bg-white py-1 shadow-md"
+                className="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-slate-200 bg-white py-1 shadow-md dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/60"
               >
                 {isFormulaLocked ? (
                   <button
@@ -538,9 +545,9 @@ export function BucketRow({
                       setEditingNewFormula(false)
                       setMenuOpen(false)
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
                     <span>Converter para valor manual</span>
                   </button>
                 ) : (
@@ -551,9 +558,9 @@ export function BucketRow({
                       openFormulaInput()
                       setMenuOpen(false)
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    <Calculator className="h-3.5 w-3.5 text-violet-600" />
+                    <Calculator className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
                     <span>Usar valor calculado</span>
                   </button>
                 )}
@@ -564,12 +571,12 @@ export function BucketRow({
                     onMoveToKind(bucket.id, targetKind)
                     setMenuOpen(false)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
-                  <ArrowRightLeft className="h-3.5 w-3.5 text-slate-400" />
+                  <ArrowRightLeft className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
                   <span>{moveKindLabel}</span>
                 </button>
-                <div className="my-1 border-t border-slate-100" />
+                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
                 <button
                   type="button"
                   role="menuitem"
@@ -577,7 +584,7 @@ export function BucketRow({
                     onRemove(bucket.id)
                     setMenuOpen(false)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Excluir</span>

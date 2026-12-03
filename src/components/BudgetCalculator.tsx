@@ -160,31 +160,33 @@ export function BudgetCalculator() {
           event.preventDefault()
           handleDropOnSection(config.kind)
         }}
-        className={`rounded-xl border bg-white transition-colors ${
+        className={`rounded-xl border bg-white transition-colors dark:bg-slate-900 ${
           isSectionDropActive
-            ? 'border-teal-500 ring-2 ring-teal-500/30'
-            : 'border-slate-200'
+            ? 'border-teal-500 ring-2 ring-teal-500/30 dark:border-teal-400 dark:ring-teal-400/30'
+            : 'border-slate-200 dark:border-slate-800'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-slate-200 px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
           <div>
-            <h2 className="text-sm font-semibold text-slate-800">
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
               {config.title} ({config.buckets.length})
             </h2>
-            <p className="text-xs text-slate-500">{config.subtitle}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {config.subtitle}
+            </p>
           </div>
           <div className="text-right tabular-nums">
-            <div className="text-sm font-semibold text-slate-900">
+            <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {formatBRL(config.subtotalCents)}
             </div>
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-slate-400 dark:text-slate-500">
               {formatPercent(config.subtotalCents, totalIncomeCents)} da renda
             </div>
           </div>
         </div>
 
         {config.buckets.length > 0 ? (
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {config.buckets.map((bucket) => {
               const usedColorsByOthers = new Set(
                 plan.buckets
@@ -279,12 +281,12 @@ export function BudgetCalculator() {
             })}
           </div>
         ) : (
-          <div className="px-5 py-6 text-center text-xs text-slate-400">
+          <div className="px-5 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
             {config.emptyText}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50/60 px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50/60 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/40">
           {addingKind === config.kind ? (
             <form
               onSubmit={(event) => handleAddBucketSubmit(event, config.kind)}
@@ -296,11 +298,11 @@ export function BudgetCalculator() {
                 placeholder={config.placeholder}
                 value={newBucketName}
                 onChange={(event) => setNewBucketName(event.target.value)}
-                className="min-w-[220px] flex-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-teal-600"
+                className="min-w-[220px] flex-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-teal-500"
               />
               <button
                 type="submit"
-                className="rounded-md bg-teal-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-teal-800"
+                className="rounded-md bg-teal-700 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500"
               >
                 Adicionar
               </button>
@@ -310,7 +312,7 @@ export function BudgetCalculator() {
                   setAddingKind(null)
                   setNewBucketName('')
                 }}
-                className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200/70"
+                className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 Cancelar
               </button>
@@ -323,7 +325,7 @@ export function BudgetCalculator() {
                   setAddingKind(config.kind)
                   setNewBucketName('')
                 }}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-800"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
               >
                 <Plus className="h-4 w-4" />
                 {config.addLabel}
@@ -332,7 +334,7 @@ export function BudgetCalculator() {
               {config.showProjectionsLink && config.buckets.length > 0 ? (
                 <Link
                   to="/projecoes"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition-colors hover:text-teal-700"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition-colors hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-400"
                 >
                   <span>Simular projeções</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -348,10 +350,10 @@ export function BudgetCalculator() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <header>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Orçamento mensal
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Altere qualquer valor ou percentual — os itens livres de Despesas e
           Caixinhas se reequilibram automaticamente mantendo 100% da renda
           alocada.
@@ -361,17 +363,17 @@ export function BudgetCalculator() {
       {errorMessage !== null ? (
         <div
           role="alert"
-          className="mt-5 flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="mt-5 flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200"
         >
           <div className="flex items-start gap-2.5">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
             <span>{errorMessage}</span>
           </div>
           <button
             type="button"
             onClick={clearError}
             aria-label="Fechar aviso"
-            className="rounded p-0.5 text-amber-700 hover:bg-amber-100"
+            className="rounded p-0.5 text-amber-700 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-900/50"
           >
             <X className="h-4 w-4" />
           </button>

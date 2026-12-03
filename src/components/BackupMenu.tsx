@@ -174,7 +174,7 @@ export function BackupMenu() {
   }
 
   const buttonClass =
-    'inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
+    'inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
 
   return (
     <div className="relative">
@@ -183,7 +183,7 @@ export function BackupMenu() {
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:text-sm"
+        className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
       >
         <Cloud className="h-3.5 w-3.5" />
         <span>Backup</span>
@@ -193,19 +193,19 @@ export function BackupMenu() {
         <div
           role="dialog"
           aria-label="Backup"
-          className="absolute right-0 z-20 mt-2 w-72 space-y-4 rounded-lg border border-slate-200 bg-white p-4 shadow-lg"
+          className="absolute right-0 z-20 mt-2 w-72 space-y-4 rounded-lg border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/60"
         >
           {isDriveConfigured && (
             <section className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Google Drive
               </h2>
               {session ? (
                 <>
-                  <p className="truncate text-xs text-slate-600">
+                  <p className="truncate text-xs text-slate-600 dark:text-slate-300">
                     {session.user.email}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {remoteAt
                       ? `Último backup: ${formatTimestamp(remoteAt)}`
                       : 'Nenhum backup no Drive'}
@@ -229,7 +229,7 @@ export function BackupMenu() {
           )}
 
           <section className="space-y-2">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Arquivo local
             </h2>
             <button type="button" onClick={exportJson} className={buttonClass}>
@@ -258,7 +258,7 @@ export function BackupMenu() {
           </section>
 
           {message && (
-            <p role="status" className="text-xs text-slate-600">
+            <p role="status" className="text-xs text-slate-600 dark:text-slate-300">
               {message}
             </p>
           )}

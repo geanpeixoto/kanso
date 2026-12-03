@@ -256,7 +256,7 @@ export function FormulaInput({
   return (
     <div ref={containerRef} className="relative w-full">
       <div
-        className={`flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm transition-colors focus-within:border-teal-600 ${containerClassName}`}
+        className={`flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm transition-colors focus-within:border-teal-600 dark:border-slate-700/80 dark:bg-slate-950/70 dark:focus-within:border-teal-500 ${containerClassName}`}
       >
         {prefix !== undefined ? prefix : null}
         <input
@@ -306,7 +306,7 @@ export function FormulaInput({
               onCommit(value)
             }
           }}
-          className={`min-w-0 flex-1 bg-transparent text-slate-900 outline-none placeholder:text-slate-400 ${inputClassName}`}
+          className={`min-w-0 flex-1 bg-transparent text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100 dark:placeholder:text-slate-500 ${inputClassName}`}
         />
         {showAtButton && references.length > 0 ? (
           <button
@@ -318,7 +318,7 @@ export function FormulaInput({
             }}
             aria-label="Inserir referência @"
             title="Inserir referência (@)"
-            className="ml-1 shrink-0 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-teal-700"
+            className="ml-1 shrink-0 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-teal-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-teal-400"
           >
             <AtSign className="h-3.5 w-3.5" />
           </button>
@@ -329,11 +329,11 @@ export function FormulaInput({
         <div
           role="listbox"
           aria-label="Referências disponíveis"
-          className="absolute right-0 left-0 z-30 mt-1 max-h-60 min-w-[240px] overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute right-0 left-0 z-30 mt-1 max-h-60 min-w-[240px] overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/60"
         >
           {groupedReferences.map((section) => (
             <div key={section.group} className="py-0.5">
-              <div className="px-3 py-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+              <div className="px-3 py-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase dark:text-slate-500">
                 {section.group}
               </div>
               {section.items.map(({ option, flatIndex }) => {
@@ -351,19 +351,19 @@ export function FormulaInput({
                     onMouseEnter={() => setHighlightedIndex(flatIndex)}
                     className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs transition-colors ${
                       isHighlighted
-                        ? 'bg-teal-50 text-teal-900'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? 'bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'
+                        : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="truncate font-mono font-semibold text-teal-800">
+                      <div className="truncate font-mono font-semibold text-teal-800 dark:text-teal-400">
                         @{option.token}
                       </div>
-                      <div className="truncate text-[11px] text-slate-500">
+                      <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                         {option.label}
                       </div>
                     </div>
-                    <span className="shrink-0 text-[11px] font-medium text-slate-500 tabular-nums">
+                    <span className="shrink-0 text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
                       {formatBRL(option.currentCents)}
                     </span>
                   </button>
