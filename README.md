@@ -2,6 +2,8 @@
 
 Calculadora simples de distribuição de orçamento por **caixinhas** (React + TypeScript + TanStack Start). Altere qualquer valor ou percentual e as demais caixinhas livres se reequilibram automaticamente mantendo 100% da renda alocada.
 
+Produção: https://geanpeixoto.github.io/kanso/
+
 ## Recursos
 
 - **Fontes de renda editáveis** com chave de ativo/inativo para simular cenários.
