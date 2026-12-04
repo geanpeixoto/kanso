@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
   Target,
   TrendingUp,
@@ -18,7 +17,6 @@ import {
   formatBRL,
   formatBRLNumber,
   parseBRLInput,
-  parseIntegerInput,
   parsePercentInput,
 } from '../domain/format'
 import {
@@ -27,7 +25,6 @@ import {
   type FormulaReferenceOption,
 } from '../domain/formula'
 import {
-  MAX_PROJECTION_HORIZON_MONTHS,
   formatHorizonDuration,
   projectPlanSavings,
   type BucketProjection,
@@ -35,31 +32,16 @@ import {
 import type { SavingsProjection } from '../domain/types'
 import { BUCKET_COLOR_MAP } from './bucketColors'
 import { FormulaInput } from './FormulaInput'
+import { IncomeScenarioStrip } from './IncomeScenarioStrip'
 import { usePlan } from './PlanContext'
 import { ProjectionChart } from './ProjectionChart'
 import { useTheme } from './ThemeContext'
 
-const HORIZON_PRESETS = [
-  { label: '1 ano', months: 12 },
-  { label: '2 anos', months: 24 },
-  { label: '5 anos', months: 60 },
-  { label: '10 anos', months: 120 },
-] as const
-
 export function SavingsProjectionsPage() {
-  const {
-    plan,
-    errorMessage,
-    horizonMonths,
-    applyResult,
-    clearError,
-    setHorizonMonths,
-  } = usePlan()
+  const { plan, errorMessage, horizonMonths, applyResult, clearError } =
+    usePlan()
   const { resolvedTheme } = useTheme()
   const [selectedBucketId, setSelectedBucketId] = useState<string | null>(null)
-  const [customMonthsDraft, setCustomMonthsDraft] = useState<string | null>(
-    null,
-  )
 
   const totalIncomeCents = getTotalIncomeCents(plan.incomeSources)
   const consolidated = projectPlanSavings({ plan, horizonMonths })
@@ -97,36 +79,16 @@ export function SavingsProjectionsPage() {
         ) / 10
       : 0
 
-  const commitCustomMonths = (): void => {
-    if (customMonthsDraft === null) {
-      return
-    }
-    const parsed = parseIntegerInput(customMonthsDraft)
-    setCustomMonthsDraft(null)
-    if (parsed !== null && parsed >= 1) {
-      setHorizonMonths(Math.min(MAX_PROJECTION_HORIZON_MONTHS, parsed))
-    }
-  }
-
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Projeções das Caixinhas
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Simule o acúmulo de capital com base nos aportes mensais do seu
-            orçamento, saldo inicial e juros compostos.
-          </p>
-        </div>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Ajustar orçamento</span>
-        </Link>
+      <header>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Projeções das Caixinhas
+        </h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Simule o acúmulo de capital com base nos aportes mensais do seu
+          orçamento, saldo inicial e juros compostos.
+        </p>
       </header>
 
       {errorMessage !== null ? (
@@ -150,105 +112,16 @@ export function SavingsProjectionsPage() {
       ) : null}
 
       <section
-        aria-label="Controles de simulação"
+        aria-label="Cenário de renda"
         className="mt-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900"
       >
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-semibold text-slate-700 dark:text-slate-200">
-                Cenário de renda
-              </span>
-              <span className="tabular-nums text-slate-400 dark:text-slate-500">
-                ({formatBRL(totalIncomeCents)}/mês ativo)
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {plan.incomeSources.map((source) => (
-                <button
-                  key={source.id}
-                  type="button"
-                  role="switch"
-                  aria-checked={source.active}
-                  onClick={() =>
-                    applyResult(
-                      toggleIncomeSource({ plan, incomeSourceId: source.id }),
-                    )
-                  }
-                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                    source.active
-                      ? 'border-teal-600/30 bg-teal-50 text-teal-800 hover:bg-teal-100/70 dark:border-teal-700/60 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-950/80'
-                      : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      source.active
-                        ? 'bg-teal-600 dark:bg-teal-400'
-                        : 'bg-slate-300 dark:bg-slate-600'
-                    }`}
-                  />
-                  <span>{source.name}</span>
-                  <span className="tabular-nums opacity-75">
-                    {formatBRL(source.amountCents)}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2 lg:text-right">
-            <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Horizonte ({formatHorizonDuration(horizonMonths)})
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
-              {HORIZON_PRESETS.map((preset) => {
-                const active = horizonMonths === preset.months
-                return (
-                  <button
-                    key={preset.months}
-                    type="button"
-                    onClick={() => setHorizonMonths(preset.months)}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-600 dark:bg-teal-600'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-slate-100'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                )
-              })}
-              <div className="flex items-center rounded-md border border-slate-200 bg-white px-2 py-1 text-xs focus-within:border-teal-600 dark:border-slate-700 dark:bg-slate-950/70 dark:focus-within:border-teal-500">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  aria-label="Horizonte personalizado em meses"
-                  value={
-                    customMonthsDraft !== null
-                      ? customMonthsDraft
-                      : String(horizonMonths)
-                  }
-                  onFocus={() => setCustomMonthsDraft(String(horizonMonths))}
-                  onChange={(event) => setCustomMonthsDraft(event.target.value)}
-                  onBlur={commitCustomMonths}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.currentTarget.blur()
-                    } else if (event.key === 'Escape') {
-                      setCustomMonthsDraft(null)
-                      event.currentTarget.blur()
-                    }
-                  }}
-                  className="w-10 bg-transparent text-right font-medium text-slate-800 tabular-nums outline-none dark:text-slate-100"
-                />
-                <span className="ml-1 text-slate-400 dark:text-slate-500">
-                  meses
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <IncomeScenarioStrip
+          incomeSources={plan.incomeSources}
+          totalIncomeCents={totalIncomeCents}
+          onToggle={(incomeSourceId) =>
+            applyResult(toggleIncomeSource({ plan, incomeSourceId }))
+          }
+        />
       </section>
 
       {consolidated.buckets.length === 0 ? (

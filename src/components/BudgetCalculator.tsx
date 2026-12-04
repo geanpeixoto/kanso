@@ -3,7 +3,6 @@ import { AlertCircle, ArrowRight, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import {
   addBucket,
-  addIncomeSource,
   changeBucketColor,
   changeBucketKind,
   clearBucketFormula,
@@ -13,17 +12,13 @@ import {
   getTotalIncomeCents,
   moveBucketToKind,
   removeBucket,
-  removeIncomeSource,
   renameBucket,
-  renameIncomeSource,
   reorderBuckets,
-  reorderIncomeSources,
   setBucketFormula,
   toggleBucketLockMode,
   toggleIncomeSource,
   updateBucketAmount,
   updateBucketPercent,
-  updateIncomeSourceAmount,
 } from '../domain/allocator'
 import { formatBRL, formatPercent } from '../domain/format'
 import {
@@ -33,7 +28,7 @@ import {
 import type { Bucket, BucketKind } from '../domain/types'
 import { AllocationBar } from './AllocationBar'
 import { BucketRow } from './BucketRow'
-import { IncomeSourcesPanel } from './IncomeSourcesPanel'
+import { IncomeScenarioStrip } from './IncomeScenarioStrip'
 import { usePlan } from './PlanContext'
 
 export function BudgetCalculator() {
@@ -382,32 +377,18 @@ export function BudgetCalculator() {
 
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-5">
-          <IncomeSourcesPanel
-            incomeSources={plan.incomeSources}
-            totalIncomeCents={totalIncomeCents}
-            onToggle={(incomeSourceId) =>
-              applyResult(toggleIncomeSource({ plan, incomeSourceId }))
-            }
-            onUpdateAmount={(incomeSourceId, amountCents) =>
-              applyResult(
-                updateIncomeSourceAmount({ plan, incomeSourceId, amountCents }),
-              )
-            }
-            onRename={(incomeSourceId, name) =>
-              applyResult(renameIncomeSource({ plan, incomeSourceId, name }))
-            }
-            onAdd={(name, amountCents) =>
-              applyResult(
-                addIncomeSource({ plan, name, amountCents, active: true }),
-              )
-            }
-            onRemove={(incomeSourceId) =>
-              applyResult(removeIncomeSource({ plan, incomeSourceId }))
-            }
-            onReorder={(fromId, toId) =>
-              applyResult(reorderIncomeSources({ plan, fromId, toId }))
-            }
-          />
+          <section
+            aria-label="Cenário de renda"
+            className="rounded-xl border border-slate-200 bg-white p-4 sm:px-5 dark:border-slate-800 dark:bg-slate-900"
+          >
+            <IncomeScenarioStrip
+              incomeSources={plan.incomeSources}
+              totalIncomeCents={totalIncomeCents}
+              onToggle={(incomeSourceId) =>
+                applyResult(toggleIncomeSource({ plan, incomeSourceId }))
+              }
+            />
+          </section>
 
           {renderSection({
             kind: 'expense',

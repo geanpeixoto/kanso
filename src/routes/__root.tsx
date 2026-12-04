@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { AppHeader } from '../components/AppHeader'
+import { BackupProvider } from '../components/BackupContext'
 import { PlanProvider } from '../components/PlanContext'
 import { ThemeProvider } from '../components/ThemeContext'
 import { THEME_INIT_SCRIPT } from '../domain/theme'
@@ -40,8 +41,10 @@ function RootComponent() {
     <RootDocument>
       <ThemeProvider>
         <PlanProvider>
-          <AppHeader />
-          <Outlet />
+          <BackupProvider>
+            <AppHeader />
+            <Outlet />
+          </BackupProvider>
         </PlanProvider>
       </ThemeProvider>
     </RootDocument>

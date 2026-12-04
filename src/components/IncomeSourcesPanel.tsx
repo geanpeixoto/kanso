@@ -1,15 +1,10 @@
 import { GripVertical, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import {
-  formatBRL,
-  formatBRLNumber,
-  parseBRLInput,
-} from '../domain/format'
+import { formatBRLNumber, parseBRLInput } from '../domain/format'
 import type { IncomeSource } from '../domain/types'
 
 interface IncomeSourcesPanelProps {
   readonly incomeSources: readonly IncomeSource[]
-  readonly totalIncomeCents: number
   readonly onToggle: (incomeSourceId: string) => void
   readonly onUpdateAmount: (incomeSourceId: string, amountCents: number) => void
   readonly onRename: (incomeSourceId: string, name: string) => void
@@ -193,7 +188,6 @@ function IncomeSourceRow({
 
 export function IncomeSourcesPanel({
   incomeSources,
-  totalIncomeCents,
   onToggle,
   onUpdateAmount,
   onRename,
@@ -226,21 +220,12 @@ export function IncomeSourcesPanel({
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Fontes de Renda
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Fontes de Renda ({incomeSources.length})
           </h2>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             Ligue ou desligue rendas para simular cenários (ex.: renda extra ou bônus).
           </p>
-        </div>
-
-        <div className="text-right">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
-            Renda Total ativa
-          </div>
-          <div className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
-            {formatBRL(totalIncomeCents)}
-          </div>
         </div>
       </div>
 
